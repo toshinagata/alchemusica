@@ -3,7 +3,7 @@
 //
 //  Created by Toshi Nagata.
 /*
-    Copyright (c) 2000-2024 Toshi Nagata. All rights reserved.
+    Copyright (c) 2000-2026 Toshi Nagata. All rights reserved.
 
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -108,6 +108,14 @@ static BOOL sStartupCompleted = NO;  //  If NO, then Ruby interrupt check is dis
 	
 	[MetronomeSettingsPanelController initializeMetronomeSettings];
 
+    //  Load audio output settings
+    {
+        id dic = MyAppCallback_getObjectGlobalSettings(@"audio_output_device");
+        if (dic != nil) {
+            id dic2 = [NSDictionary dictionaryWithObject:dic forKey:@"output1"];
+            [AudioSettingsPanelController importAudioSettingsFromPropertyList:dic2];
+        }
+    }
 //	[AboutWindowController hideSplashWindow];
 
     sStartupCompleted = YES;
@@ -115,6 +123,14 @@ static BOOL sStartupCompleted = NO;  //  If NO, then Ruby interrupt check is dis
 
 - (void)applicationWillTerminate:(NSNotification *)aNotification
 {
+    //  Save audio output settings
+    id dic2 = [AudioSettingsPanelController exportAudioSettingsToPropertyList];
+    if (dic2 != nil) {
+        id dic = [dic2 objectForKey:@"output1"];
+        if (dic != nil) {
+            MyAppCallback_setObjectGlobalSettings(@"audio_output_device", dic);
+        }
+    }
 	MDAudioDispose();
 	MyAppCallback_saveGlobalSettings();
 }

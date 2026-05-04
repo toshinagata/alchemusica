@@ -3,7 +3,7 @@
 //  Alchemusica
 //
 //  Created by Toshi Nagata on 10/06/13.
-//  Copyright 2010-2025 Toshi Nagata. All rights reserved.
+//  Copyright 2010-2026 Toshi Nagata. All rights reserved.
 //
 /*
  This program is free software; you can redistribute it and/or modify
@@ -105,7 +105,7 @@ static void printCFdata(CFTypeRef ref, int nestLevel)
 }
 #endif
 
-- (id)exportAudioSettingsToPropertyList
++ (id)exportAudioSettingsToPropertyList
 {
     int idx, isInput, deviceIndex, status, shouldSaveInternal;
     MDAudioDeviceInfo *dp;
@@ -197,7 +197,7 @@ static void printCFdata(CFTypeRef ref, int nestLevel)
 {
     NSData *data;
     id plist;
-    plist = [self exportAudioSettingsToPropertyList];
+    plist = [[self class] exportAudioSettingsToPropertyList];
     if (plist == nil)
         return;
     data = [NSPropertyListSerialization dataWithPropertyList:plist format:NSPropertyListXMLFormat_v1_0 options:0 error: NULL];
@@ -212,7 +212,7 @@ static void printCFdata(CFTypeRef ref, int nestLevel)
     }
 }
 
-- (void)importAudioSettingsFromPropertyList:(id)plist
++ (void)importAudioSettingsFromPropertyList:(id)plist
 {
     int map_current2plist[kMDAudioNumberOfStreams];
     int map_plist2current[kMDAudioNumberOfStreams];
@@ -396,7 +396,8 @@ static void printCFdata(CFTypeRef ref, int nestLevel)
             }
         }
     }
-    [self updateDisplay];
+    if (sharedAudioSettingsPanelController != nil)
+        [sharedAudioSettingsPanelController updateDisplay];
 }
 
 - (void)importAudioSettings
@@ -422,7 +423,7 @@ static void printCFdata(CFTypeRef ref, int nestLevel)
             return;
         }
         //printCFdata(plist, 0); /* for debug */
-        [self importAudioSettingsFromPropertyList:plist];
+        [[self class] importAudioSettingsFromPropertyList:plist];
     }
 }
 
