@@ -529,12 +529,56 @@ def reclock
   end
 end
 
+def change_sequence_duration
+  max_tick = -1
+  each_with_index { |tr, i|
+    tr.reverse_each { |pt|
+      t = pt.tick + (pt.duration || 0)
+      if t > max_tick
+        max_tick = t
+      end
+    }
+  }
+  d = self.duration
+  ds = tick_to_measure(d).join(":")
+  max_tick += 1
+  seq = self
+  hash = Dialog.run("Change Sequence Duration") {
+    layout(1,
+      layout(2,
+        item(:text, :title=>"New Duration"),
+        item(:textfield, :width=>100, :tag=>"duration", :value=>ds, :action=>proc { |it|
+          ok_button = item_at_index(0)
+          if seq.string_to_tick(it[:value]) < max_tick
+            ok_button[:enabled] = false
+          else
+            ok_button[:enabled] = true
+          end
+        })),
+      item(:text, :title=>"(Minimum duration = " + seq.tick_to_measure(max_tick).join(":") + ")")
+    )
+  }
+  if hash[:status] == 0
+    new_duration = string_to_tick(hash["duration"])
+    each_with_index { |tr, i|
+      if i == 0
+        tr.duration = new_duration
+      else
+        if tr.duration > new_duration
+          tr.duration = new_duration
+        end
+      end
+    }
+  end
 end
 
-register_menu("Change Timebase...", :change_timebase)
+end
+
+register_menu("Change Timebase...", :change_timebase, 0)
+register_menu("Change sequence duration...", :change_sequence_duration, 0)
 register_menu("Randomize Ticks...", :randomize_ticks, 1)
 register_menu("Thin Selected Events...", :thin_events, 1)
 register_menu("Create tremolo...", :create_tremolo, 1)
 register_menu("Move selected events to track...", :move_selected_events_to_track, 1)
-register_menu("Modify durations...", :modify_durations, 1)
-register_menu("Reclock...", :reclock)
+register_menu("Modify durations of selected events...", :modify_durations, 1)
+register_menu("Reclock...", :reclock, 0)

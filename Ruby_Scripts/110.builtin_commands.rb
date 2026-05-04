@@ -1,4 +1,4 @@
-#    Copyright (c) 2010-2025 Toshi Nagata. All rights reserved.
+#    Copyright (c) 2010-2026 Toshi Nagata. All rights reserved.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -98,18 +98,13 @@ def scale_selected_time_dialog(*args)
   seq = self
   hash = Dialog.run("Scale Selected Time") {
     @bind_global_settings = "scale_selected_time_dialog"
-    str_to_tick = proc { |str|
-		a = str.scan(/\d+/)
-		while a.length < 3; a.unshift("1"); end
-		seq.measure_to_tick(a[0].to_i, a[1].to_i, a[2].to_i)
-	}
     layout(1,
 	  layout(2,
 	    item(:text, :title=>"Start:"),
 	    item(:textfield, :width=>100, :tag=>"start", :value=>s_str,
 			:action=>proc { |it|
 				new_e_tick = s_tick + value("new_duration").to_i
-				s_tick = str_to_tick.call(it[:value])
+				s_tick = seq.string_to_tick(it[:value])
 				if s_tick > e_tick
 					s_tick = e_tick
 					set_value("start", seq.tick_to_measure(s_tick).join("."))
@@ -122,7 +117,7 @@ def scale_selected_time_dialog(*args)
 	    item(:text, :title=>"End:"),
 	    item(:textfield, :width=>100, :tag=>"end", :value=>e_str,
 			:action=>proc { |it|
-				e_tick = str_to_tick.call(it[:value])
+				e_tick = seq.string_to_tick(it[:value])
 				if s_tick > e_tick
 					e_tick = s_tick
 					set_value("end", seq.tick_to_measure(e_tick).join("."))
@@ -147,7 +142,7 @@ def scale_selected_time_dialog(*args)
 	    item(:radio, :title=>"Specify end tick", :tag=>"new_end_radio", :value=>1),
 	    item(:textfield, :width=>100, :tag=>"new_end", :value=>new_e_str,
 			:action=>proc { |it|
-				val_tick = str_to_tick.call(it[:value])
+				val_tick = seq.string_to_tick(it[:value])
 				if val_tick != new_e_tick
 					set_value("new_duration", sprintf("%d", val_tick - s_tick))
 					set_value("new_duration_radio", 0)
@@ -198,17 +193,12 @@ def scale_tempo_dialog(*args)
   tempo_change_styles = ["uniform", "accel/rit"]
   hash = Dialog.run("Scale Tempo") {
     @bind_global_settings = "scale_tempo_dialog"
-    str_to_tick = proc { |str|
-      a = str.scan(/\d+/)
-      while a.length < 3; a.unshift("1"); end
-      seq.measure_to_tick(a[0].to_i, a[1].to_i, a[2].to_i)
-    }
     layout(1,
       layout(2,
         item(:text, :title=>"Start:"),
         item(:textfield, :width=>100, :tag=>"start", :value=>s_str,
              :action=>proc { |it|
-               s_tick = str_to_tick.call(it[:value])
+               s_tick = seq.string_to_tick(it[:value])
                if s_tick >= e_tick
                  s_tick = e_tick - 1
                  set_value("start", seq.tick_to_measure(s_tick).join("."))
@@ -217,7 +207,7 @@ def scale_tempo_dialog(*args)
         item(:text, :title=>"End:"),
         item(:textfield, :width=>100, :tag=>"end", :value=>e_str,
              :action=>proc { |it|
-               e_tick = str_to_tick.call(it[:value])
+               e_tick = seq.string_to_tick(it[:value])
                if s_tick >= e_tick
                  e_tick = s_tick + 1
                  set_value("end", seq.tick_to_measure(e_tick).join("."))

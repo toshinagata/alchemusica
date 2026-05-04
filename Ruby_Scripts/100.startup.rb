@@ -1,4 +1,4 @@
-#    Copyright (c) 2010-2024 Toshi Nagata. All rights reserved.
+#    Copyright (c) 2010-2026 Toshi Nagata. All rights reserved.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -53,4 +53,15 @@ class Sequence
 	return false
   end
 
+  def string_to_tick(str)
+    a = str.scan(/\d+/)
+    if a.length == 0
+      a = ["1", "1", "0"]
+    elsif a.length == 1
+      a.push("1"); a.push("0")
+    elsif a.length == 2
+      a.push("0")
+    end
+    return self.measure_to_tick(a[0].to_i, a[1].to_i, a[2].to_i)
+  end
 end
