@@ -67,10 +67,10 @@ NSString
 	[swingText setFloatValue:fval];
 
     obj = MyAppCallback_getObjectGlobalSettings(QuantizeDurationKey);
-    if (obj == nil || [obj intValue] == NSControlStateValueOff)
-        [durationCheckBox setState:NSControlStateValueOff];
+    if (obj == nil || [obj intValue] == NSOffState)
+        [durationCheckBox setState:NSOffState];
     else
-        [durationCheckBox setState:NSControlStateValueOn];
+        [durationCheckBox setState:NSOnState];
 }
 
 - (void)windowDidLoad
@@ -147,7 +147,7 @@ NSString
 
 - (IBAction)durationCheckBoxClicked:(id)sender
 {
-    NSControlStateValue state;
+    NSCellStateValue state;
     state = [(NSButton *)sender state];
     MyAppCallback_setObjectGlobalSettings(QuantizeDurationKey, [NSNumber numberWithInt:state]);
     [self updateDisplay];

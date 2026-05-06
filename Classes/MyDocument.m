@@ -3352,7 +3352,7 @@ static MDTickType calcQuantizedTick(MDCalibrator *calib, MDTickType inTick, floa
         obj = MyAppCallback_getObjectGlobalSettings(QuantizeSwingKey);
         swing = (obj ? [obj floatValue] : 0.5f);
         obj = MyAppCallback_getObjectGlobalSettings(QuantizeDurationKey);
-        quantizeDuration = (obj ? [obj intValue] != NSControlStateValueOff : NO);
+        quantizeDuration = (obj ? [obj intValue] != NSOffState : NO);
         for (trackNo = [[self myMIDISequence] trackCount] - 1; trackNo >= 1; trackNo--) {
             MDTrack *track;
             IntGroupObject *psobj, *psobjd;
