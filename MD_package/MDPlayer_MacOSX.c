@@ -154,14 +154,14 @@ struct MDPlayer {
 	int             metronomeBeat;     /*  Beat length  */
 	MDTickType      nextTimeSignature; /*  Next time signature change for metronome  */
 
-    /*  Count-off metronome  */
-    MDTimeType      countOffDuration;  /*  Time (in microseconds) for count-off  */
+    /*  Count-off metronome (also used for wait-for-key metronome)  */
+    MDTimeType      countOffDuration;  /*  Time (in microseconds) for count-off; for wait-for-key mode, it is kMDMaxTime  */
     MDTimeType      countOffEndTime;   /*  End time for count-off  */
     MDTimeType      countOffBar;       /*  Bar duration for count-off; if zero, then only beat tap will be sent out  */
     MDTimeType      countOffBeat;      /*  Beat duration for count-off  */
     MDTimeType      countOffFirstRing; /*  First time for count-off metronome note  */
-    MDTimeType      countOffNextRing;  /*  Last time for count-off metronome note  */
-    
+    MDTimeType      countOffNextRing;  /*  Next time for count-off metronome note  */
+    MDTimeType      countOffLastRing;  /*  Last time for count-off metronome note  */
     /*  Recording info  */
     unsigned char	isRecording;
     MDTickType      recordingStopTick;
@@ -1299,12 +1299,16 @@ SendMIDIEventsBeforeTick(MDPlayer *inPlayer, MDTickType now_tick, MDTickType pre
                 MDTimeType scheduleTime = MDCalibratorTickToTime(inPlayer->calib, currentTick);
                 UInt64 timeStamp = ConvertMDTimeTypeToHostTime(scheduleTime + inPlayer->startTime);
                 /*  Schedule the MIDI event to the device  */
-                len = ScheduleMDEventToDevice(info->dev, timeStamp, ep, channel);
-                if (len < 0) {
-                    /*  Unsuccessful: break loop and continue to the next destination  */
-                    break;
+                if (scheduleType == kMetronomeScheduleType && scheduleTime >= inPlayer->countOffLastRing && scheduleTime < inPlayer->countOffLastRing + gMetronomeInfo.duration) {
+                    /*  Metronome is ringing in this duration; skip this event  */
+                } else {
+                    len = ScheduleMDEventToDevice(info->dev, timeStamp, ep, channel);
+                    if (len < 0) {
+                        /*  Unsuccessful: break loop and continue to the next destination  */
+                        break;
+                    }
+                    bytesToSend += len;
                 }
-                bytesToSend += len;
                 if (scheduleType == kMetronomeScheduleType) {
                     /*  Proceed to the next metronome event  */
                     if (inPlayer->nextMetronomeBar == inPlayer->nextMetronomeBeat)
@@ -1369,12 +1373,14 @@ MyTimerFunc(MDPlayer *player)
 		return -1;
 
 	now_time = GetHostTimeInMDTimeType() - player->startTime;
+    if (gWaitingForTrigger == kMDPlayerTriggerCountOff && now_time >= player->countOffEndTime)
+        gWaitingForTrigger = kMDPlayerTriggerNone;
 
-    if (gWaitingForTrigger == kMDPlayerTriggerCountOff) {
+    if (gWaitingForTrigger == kMDPlayerTriggerCountOff || gWaitingForTrigger == kMDPlayerTriggerKey) {
         time_to_wait = kMDPlayerMinimumInterval;
         if (MDPlayerTryLock(player) == 0) {
             if (now_time < player->countOffEndTime) {
-                /*  During count-off  */
+                /*  During count-off, or wait-for-note  */
                 MDTimeType time1, time2;
                 if (player->countOffNextRing < player->countOffEndTime && player->countOffNextRing <  now_time + kMDPlayerPrefetchInterval) {
                     /*  Ring the metronome  */
@@ -1382,13 +1388,17 @@ MyTimerFunc(MDPlayer *player)
                     if (player->countOffBar > 0 && (player->countOffNextRing - player->countOffFirstRing) % player->countOffBar == 0)
                         isBell = 1;
                     MDPlayerRingMetronomeClick(player, player->countOffNextRing, isBell);
+                    player->countOffLastRing = player->countOffNextRing;
                     /*  Next metronome  */
-                    time1 = player->countOffNextRing + player->countOffBeat;
-                    if (player->countOffBar > 0) {
-                        time2 = ((player->countOffNextRing - player->countOffFirstRing) / player->countOffBar + 1) * player->countOffBar + player->countOffFirstRing;
-                        if (time2 < time1)
-                            time1 = time2;
-                    }
+                    time1 = player->countOffNextRing;
+                    do {
+                        time1 += player->countOffBeat;
+                        if (player->countOffBar > 0) {
+                            time2 = ((time1 - player->countOffFirstRing) / player->countOffBar + 1) * player->countOffBar + player->countOffFirstRing;
+                            if (time2 < time1)
+                                time1 = time2;
+                        }
+                    } while (time1 < now_time + kMDPlayerPrefetchInterval);
                     player->countOffNextRing = time1;
                 }
                 time1 = player->countOffNextRing - now_time;
@@ -1402,10 +1412,10 @@ MyTimerFunc(MDPlayer *player)
             }
         }
         MDPlayerUnlock(player);
-        return (int32_t)time_to_wait;
-    } else if (gWaitingForTrigger == kMDPlayerTriggerKey) {
-        //  Do nothing until trigger is detected
-        return (int32_t)kMDPlayerMinimumInterval;
+        if (gWaitingForTrigger != kMDPlayerTriggerNone && time_to_wait + now_time < player->countOffEndTime) {
+            //  Continue waiting
+            return (int32_t)time_to_wait;
+        }
     }
     
     if (MDPlayerTryLock(player) == 0) {
@@ -1926,11 +1936,20 @@ MDPlayerStart(MDPlayer *inPlayer)
 	
 	inPlayer->startTime = GetHostTimeInMDTimeType() - inPlayer->time;
     inPlayer->countOffEndTime = inPlayer->time;
-    if (inPlayer->isRecording && gWaitingForTrigger == kMDPlayerTriggerNone && inPlayer->countOffDuration > 0) {
-        inPlayer->countOffFirstRing = inPlayer->time - inPlayer->countOffDuration;
-        inPlayer->countOffNextRing = inPlayer->countOffFirstRing;
-        inPlayer->startTime += inPlayer->countOffDuration;
-        gWaitingForTrigger = kMDPlayerTriggerCountOff;
+    if (inPlayer->isRecording) {
+        if (gWaitingForTrigger == kMDPlayerTriggerNone && inPlayer->countOffDuration > 0) {
+            if (inPlayer->countOffDuration < kMDMaxTime) {
+                inPlayer->countOffFirstRing = inPlayer->time - inPlayer->countOffDuration;
+                inPlayer->startTime += inPlayer->countOffDuration;
+                gWaitingForTrigger = kMDPlayerTriggerCountOff;
+            } else {
+                inPlayer->countOffFirstRing = inPlayer->time;
+                inPlayer->countOffEndTime = kMDMaxTime;
+                gWaitingForTrigger = kMDPlayerTriggerKey;
+            }
+            inPlayer->countOffNextRing = inPlayer->countOffFirstRing;
+        }
+        inPlayer->countOffLastRing = 0;
     }
 	inPlayer->status = kMDPlayer_playing;
 	inPlayer->shouldTerminate = 0;
@@ -2131,13 +2150,11 @@ MDPlayerGetTime(MDPlayer *inPlayer)
 {
 	if (inPlayer != NULL) {
 		if (inPlayer->status == kMDPlayer_playing || inPlayer->status == kMDPlayer_exhausted) {
-            MDTimeType now_time;
             if (gWaitingForTrigger == kMDPlayerTriggerKey)
                 return inPlayer->time;
-            now_time = GetHostTimeInMDTimeType() - inPlayer->startTime;
-            if (now_time < inPlayer->countOffEndTime)
+            if (gWaitingForTrigger == kMDPlayerTriggerCountOff)
                 return inPlayer->countOffEndTime;
-            else return now_time;
+            else return GetHostTimeInMDTimeType() - inPlayer->startTime;
 		} else {
 			return inPlayer->time;
 		}
@@ -2201,15 +2218,15 @@ MDPlayerGetCountOffStatus(MDPlayer *inPlayer, int *outBar, int *outBeat)
 {
     if (inPlayer != NULL) {
         MDTimeType now_time = GetHostTimeInMDTimeType() - inPlayer->startTime;
-        if (now_time < inPlayer->countOffEndTime) {
+        if (now_time < inPlayer->countOffEndTime && inPlayer->countOffDuration < kMDMaxTime) {
             int bar, beat, n;
             now_time -= inPlayer->countOffFirstRing;
             if (inPlayer->countOffBar == 0) {
                 bar = 0;
-                n = (int)(inPlayer->countOffDuration / inPlayer->countOffBeat);
+                n = (int)((inPlayer->countOffEndTime - inPlayer->countOffFirstRing) / inPlayer->countOffBeat);
                 beat = (int)(now_time / inPlayer->countOffBeat) - n;
             } else {
-                n = (int)(inPlayer->countOffDuration / inPlayer->countOffBar);
+                n = (int)((inPlayer->countOffEndTime - inPlayer->countOffFirstRing) / inPlayer->countOffBar);
                 bar = (int)(now_time / inPlayer->countOffBar) - n;
                 beat = (int)((now_time % inPlayer->countOffBar) / inPlayer->countOffBeat) + 1;
             }
@@ -2221,22 +2238,6 @@ MDPlayerGetCountOffStatus(MDPlayer *inPlayer, int *outBar, int *outBeat)
         }
     }
     return 0;
-}
-
-/* --------------------------------------
-    ･ MDPlayerStartWaitingForKey
- -------------------------------------- */
-int
-MDPlayerStartWaitingForKey(MDPlayer *inPlayer)
-{
-    int retval;
-    MDPlayerLock(inPlayer);
-    if (gWaitingForTrigger == kMDPlayerTriggerNone) {
-        gWaitingForTrigger = kMDPlayerTriggerKey;
-        retval = 0;
-    } else retval = 1;
-    MDPlayerUnlock(inPlayer);
-    return retval;
 }
 
 /* --------------------------------------

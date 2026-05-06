@@ -611,38 +611,46 @@
         NSDictionary *info = [[myDocument myMIDISequence] recordingInfo];
         countOffNumber = [[info valueForKey: MyRecordingInfoCountOffNumberKey] intValue];
         recordingMode = [[info valueForKey: MyRecordingInfoRecordingModeKey] intValue];
-        if (recordingMode == 0 && countOffNumber > 0) {
+        if (recordingMode == 1 || (recordingMode == 0 && countOffNumber > 0)) {
             /*  Handle metronome count-off */
-            int bar, beat, barBeatFlag, barTime, beatTime, tickInBeatTime;
-            int32_t currentBar, currentBeat, currentTickInBeat;
-            int countOffDuration;
+            int bar, beat, barBeatFlag;
+            MDTimeType barTime, beatTime, countOffDuration;
+            int32_t currentBar, currentBeat, currentTickInBeat, currentTickInBar;
             float timebase = [myDocument timebase];
             MDEvent *ep = MDCalibratorGetEvent(calibrator, NULL, kMDEventTimeSignature, -1);
             float tempo = MDCalibratorGetTempo(calibrator);
             barBeatFlag = [[info valueForKey: MyRecordingInfoBarBeatFlagKey] intValue];
             MDEventCalculateMetronomeBarAndBeat(ep, (int32_t)timebase, &bar, &beat);
             MDCalibratorTickToMeasure(calibrator, currentTick, &currentBar, &currentBeat, &currentTickInBeat);
+            currentTickInBar = currentTick - MDCalibratorMeasureToTick(calibrator, currentBar, 1, 0);
             //  floor(60000000.0/tempo): MIDI integer tempo
             float MIDItempo = floor(60000000.0 / tempo);
-            barTime = (int)floor(bar * MIDItempo / timebase + 0.5);
-            beatTime = (int)ceil(beat * MIDItempo / timebase);
-            tickInBeatTime = (int)floor(currentTickInBeat * MIDItempo / timebase + 0.5);
-            if (barBeatFlag) {
-                countOffDuration = barTime * countOffNumber;
-                /*  Add ticks between the beginning of the bar and currentTick  */
-                countOffDuration += (currentBeat - 1) * beatTime + tickInBeatTime;
+            barTime = (MDTimeType)floor(bar * MIDItempo / timebase + 0.5);
+            beatTime = (MDTimeType)ceil(beat * MIDItempo / timebase);
+            if (recordingMode == 1 || barBeatFlag) {
+                if (recordingMode == 1) {
+                    countOffDuration = kMDMaxTime; /* This handles wait-for-key */
+                } else {
+                    /*  The count-off always starts at the beginning of the bar.
+                     If the current tick is not at the beginning of the bar,
+                     then the count-off period will be less than countOffNumber*barTime.
+                       (The behavior is similar for beat countoff.)  */
+                    countOffDuration = barTime * countOffNumber;
+                    if (currentTickInBar > 0) {
+                        countOffDuration -= (MDTimeType)floor((bar - currentTickInBar) * MIDItempo / timebase + 0.5);
+                    }
+                }
                 MDPlayerSetCountOffSettings(player, countOffDuration, barTime, beatTime);
             } else {
                 countOffDuration = beatTime * countOffNumber;
-                /*  Add ticks between the nearest beat and currentTick  */
-                countOffDuration += tickInBeatTime;
+                if (currentTickInBar > 0) {
+                    countOffDuration -= (MDTimeType)floor((beat - (currentTickInBar % beatTime)) * MIDItempo / timebase + 0.5);
+                }
                 MDPlayerSetCountOffSettings(player, countOffDuration, 0, beatTime);
             }
         } else {
             //  Disable count-off
             MDPlayerSetCountOffSettings(player, 0, 0, 0);
-            if (recordingMode == 1)
-                MDPlayerStartWaitingForKey(player);
         }
 		if (isAudioRecording)
 			flag = [myDocument startAudioRecording];
