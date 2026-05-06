@@ -3,12 +3,12 @@
 //  Alchemusica
 //
 //  Created by Toshi Nagata on 12/01/14.
-//  Copyright 2012-2024 __MyCompanyName__. All rights reserved.
+//  Copyright 2012-2026 __MyCompanyName__. All rights reserved.
 //
 
 #import <Cocoa/Cocoa.h>
 
-extern NSString *QuantizeNoteKey, *QuantizeStrengthKey, *QuantizeSwingKey;
+extern NSString *QuantizeNoteKey, *QuantizeStrengthKey, *QuantizeSwingKey, *QuantizeDurationKey;
 
 @interface QuantizePanelController : NSWindowController {
 	float timebase;
@@ -18,6 +18,7 @@ extern NSString *QuantizeNoteKey, *QuantizeStrengthKey, *QuantizeSwingKey;
 	IBOutlet NSTextField *strengthText;
 	IBOutlet NSSlider *swingSlider;
 	IBOutlet NSTextField *swingText;
+    IBOutlet NSButton *durationCheckBox;
 }
 - (void)setTimebase:(float)timebase;
 - (IBAction)unitChanged:(id)sender;
@@ -25,4 +26,5 @@ extern NSString *QuantizeNoteKey, *QuantizeStrengthKey, *QuantizeSwingKey;
 - (IBAction)swingChanged:(id)sender;
 - (IBAction)okPressed:(id)sender;
 - (IBAction)cancelPressed:(id)sender;
+- (IBAction)durationCheckBoxClicked:(id)sender;
 @end

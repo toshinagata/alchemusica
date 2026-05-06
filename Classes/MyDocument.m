@@ -3288,6 +3288,41 @@ sInternalComparatorByPosition(void *t, const void *a, const void *b)
     }
 }
 
+/*  Calculate the quantized tick position (strength is not considered)  */
+/*  On return, outMinimumDuration will hold the minimum quantized duration if this is a note event */
+static MDTickType calcQuantizedTick(MDCalibrator *calib, MDTickType inTick, float note, float swing, MDTickType *outMinimumDuration)
+{
+    int32_t baseMeasure;     //  The measure number including tick
+    MDTickType baseTick;     //  Tick of baseMeasure
+    MDTickType targetTick;   //  quantized tick
+    MDTickType minimumDuration;
+    int32_t beat, tick;
+    int n;
+    double d;
+    MDCalibratorTickToMeasure(calib, inTick, &baseMeasure, &beat, &tick);
+    baseTick = MDCalibratorMeasureToTick(calib, baseMeasure, 1, 0);
+    d = (double)(inTick - baseTick) / (note * 2.0);
+    n = (int)floor(d);
+    d -= n;
+    /*
+     +-------------+---|-------+
+     0             1  1+swing  2
+     */
+    if (d < 0.25 + swing * 0.25) {
+        targetTick = baseTick + note * (n * 2);
+        minimumDuration = note * (1 + swing);
+    } else if (d < 0.75 + swing * 0.25) {
+        targetTick = baseTick + note * (n * 2 + 1 + swing);
+        minimumDuration = note * (1 - swing);
+    } else {
+        targetTick = baseTick + note * (n * 2 + 2);
+        minimumDuration = note * (1 + swing);
+    }
+    if (outMinimumDuration != NULL)
+        *outMinimumDuration = minimumDuration;
+    return targetTick;
+}
+
 - (IBAction)quantizeSelectedEvents:(id)sender
 {
 	int result;
@@ -3299,72 +3334,75 @@ sInternalComparatorByPosition(void *t, const void *a, const void *b)
 	if (result == NSRunStoppedResponse) {
 		float note, strength, swing;
 		int trackNo;
-		NSMutableData *dt = [NSMutableData data];
-		MDCalibrator *calib = [[self myMIDISequence] sharedCalibrator];
-		NSWindowController *mainCont = [[NSApp mainWindow] windowController];
-		id obj = MyAppCallback_getObjectGlobalSettings(QuantizeNoteKey);
-		note = (obj ? [obj floatValue] : [self timebase]);
-		obj = MyAppCallback_getObjectGlobalSettings(QuantizeStrengthKey);
-		strength = (obj ? [obj floatValue] : 1.0f);
-		obj = MyAppCallback_getObjectGlobalSettings(QuantizeSwingKey);
-		swing = (obj ? [obj floatValue] : 0.5f);
-		for (trackNo = [[self myMIDISequence] trackCount] - 1; trackNo >= 1; trackNo--) {
-			MDTickType *tptr;
-			int32_t n1, n2;
-			int index;
-			MDTrack *track;
-			MDTickType baseTick, nextBaseTick;
-			int32_t baseMeasure;
-			IntGroupObject *psobj;
-			IntGroup *pset;
-			MDPointer *pt;
-			MDEvent *ep;
-			if (![mainCont isFocusTrack:trackNo])
-				continue;
-			track = [[self myMIDISequence] getTrackAtIndex:trackNo];
-			psobj = [self selectionOfTrack:trackNo];
-			if (psobj == nil || (pset = [psobj pointSet]) == NULL || (n1 = IntGroupGetCount(pset)) == 0)
-				continue;
-			[dt setLength:sizeof(MDTickType) * n1];
-			tptr = (MDTickType *)[dt mutableBytes];
-			pt = MDPointerNew(track);
-			index = -1;
-			baseMeasure = -1;
-			n1 = 0;
-			while ((ep = MDPointerForwardWithPointSet(pt, pset, &index)) != NULL) {
-				double d;
-				MDTickType etick = MDGetTick(ep);
-				MDTickType targetTick;
-				if (baseMeasure < 0) {
-					int32_t beat, tick;
-					MDCalibratorTickToMeasure(calib, etick, &baseMeasure, &beat, &tick);
-					baseTick = MDCalibratorMeasureToTick(calib, baseMeasure, 0, 0);
-					nextBaseTick = MDCalibratorMeasureToTick(calib, ++baseMeasure, 0, 0);
-				} else if (etick >= nextBaseTick) {
-					baseTick = nextBaseTick;
-					nextBaseTick = MDCalibratorMeasureToTick(calib, ++baseMeasure, 0, 0);
-				}
-				d = (double)(etick - baseTick) / (note * 2.0);
-				n2 = (int)floor(d);
-				d -= n2;
-				targetTick = baseTick + n2 * note * 2;
-				/*
-				+-------------+---|-------+
-				0             1  1+swing  2
-				*/
-				if (d < 0.25 + swing * 0.25) {
-					/*  Use above targetTick  */
-				} else if (d < 0.75 + swing * 0.25) {
-					targetTick += note * (1 + swing);
-				} else {
-					targetTick += note * 2;
-				}
-				etick = (int)floor(etick + (targetTick - etick) * strength + 0.5);
-				tptr[n1++] = etick;
-			}
+        BOOL quantizeDuration = NO;
+        MDCalibrator *calib = [[self myMIDISequence] sharedCalibrator];
+        NSWindowController *mainCont = [[NSApp mainWindow] windowController];
+        id obj = MyAppCallback_getObjectGlobalSettings(QuantizeNoteKey);
+        note = (obj ? [obj floatValue] : [self timebase]);
+        obj = MyAppCallback_getObjectGlobalSettings(QuantizeStrengthKey);
+        strength = (obj ? [obj floatValue] : 1.0f);
+        obj = MyAppCallback_getObjectGlobalSettings(QuantizeSwingKey);
+        swing = (obj ? [obj floatValue] : 0.5f);
+        obj = MyAppCallback_getObjectGlobalSettings(QuantizeDurationKey);
+        quantizeDuration = (obj ? [obj intValue] != NSControlStateValueOff : NO);
+        for (trackNo = [[self myMIDISequence] trackCount] - 1; trackNo >= 1; trackNo--) {
+            MDTrack *track;
+            IntGroupObject *psobj, *psobjd;
+            IntGroup *pset, *psetd;
+            int32_t nevents, n, nd;
+            int index;
+            MDPointer *pt;
+            MDEvent *ep;
+            NSMutableData *dt, *dtd;
+            MDTickType *dtp, *dtdp;
+            if (![mainCont isFocusTrack:trackNo])
+                continue;
+            track = [[self myMIDISequence] getTrackAtIndex:trackNo];
+            psobj = [self selectionOfTrack:trackNo];
+            if (psobj == nil || (pset = [psobj pointSet]) == NULL || (nevents = IntGroupGetCount(pset)) == 0)
+                continue;
+            index = -1;
+            pt = MDPointerNew(track);
+            dt = [NSMutableData data];
+            [dt setLength:sizeof(MDTickType) * nevents];
+            dtp = (MDTickType *)[dt mutableBytes];
+            if (quantizeDuration) {
+                dtd = [NSMutableData data];
+                [dtd setLength:sizeof(MDTickType) * nevents];
+                dtdp = (MDTickType *)[dtd mutableBytes];
+                psobjd = [[[IntGroupObject alloc] init] autorelease];
+                psetd = [psobjd pointSet];
+            } else {
+                dtd = nil;
+                dtdp = NULL;
+                psobjd = nil;
+                psetd = NULL;
+            }
+            n = nd = 0;
+            while ((ep = MDPointerForwardWithPointSet(pt, pset, &index)) != NULL) {
+                MDTickType t, targetTick, targetTickd, minimumDuration;
+                t = MDGetTick(ep);
+                //  Store quantized tick
+                targetTick = calcQuantizedTick(calib, t, note, swing, &minimumDuration);
+                dtp[n++] = (MDTickType)floor(t + (targetTick - t) * strength + 0.5);
+                if (quantizeDuration && MDHasDuration(ep)) {
+                    //  Store quantized duration and position
+                    t = MDGetTick(ep) + MDGetDuration(ep);
+                    targetTickd = calcQuantizedTick(calib, t, note, swing, NULL);
+                    if (targetTickd < targetTick + minimumDuration)
+                        targetTickd = targetTick + minimumDuration;
+                    dtdp[nd++] = (MDTickType)floor(t + (targetTickd - t) * strength + 0.5) - dtp[n - 1];
+                    IntGroupAdd(psetd, MDPointerGetPosition(pt), 1);
+                }
+            }
+            /*  Invoke modifyTick or modifyDuration methods  */
+            /*  modifyDuration should be first, because modifyTick may change the order of the events (it cannot happen in quantize, but just in case) */
+            if (nd > 0) {
+                [self modifyDurations:dtd ofMultipleEventsAt:psobjd inTrack:trackNo mode:MyDocumentModifySet];
+            }
             [self modifyTick:dt ofMultipleEventsAt:psobj inTrack:trackNo mode:MyDocumentModifySet destinationPositions:nil setSelection:NO];
-			MDPointerRelease(pt);
-		}
+            MDPointerRelease(pt);
+        }
 	}
 }
 

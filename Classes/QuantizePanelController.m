@@ -3,7 +3,7 @@
 //  Alchemusica
 //
 //  Created by Toshi Nagata on 12/01/14.
-//  Copyright 2012-2024 __MyCompanyName__. All rights reserved.
+//  Copyright 2012-2026 __MyCompanyName__. All rights reserved.
 //
 
 #import "QuantizePanelController.h"
@@ -12,7 +12,8 @@
 NSString
 *QuantizeNoteKey = @"quantize.note",  /*  Expressed internally as timebase = 480  */
 *QuantizeStrengthKey = @"quantize.strength",
-*QuantizeSwingKey = @"quantize.swing";
+*QuantizeSwingKey = @"quantize.swing",
+*QuantizeDurationKey = @"quantize.duration";
 
 @implementation QuantizePanelController
 
@@ -64,6 +65,12 @@ NSString
 	fval = [obj floatValue];
 	[swingSlider setFloatValue:fval];
 	[swingText setFloatValue:fval];
+
+    obj = MyAppCallback_getObjectGlobalSettings(QuantizeDurationKey);
+    if (obj == nil || [obj intValue] == NSControlStateValueOff)
+        [durationCheckBox setState:NSControlStateValueOff];
+    else
+        [durationCheckBox setState:NSControlStateValueOn];
 }
 
 - (void)windowDidLoad
@@ -136,6 +143,14 @@ NSString
 - (IBAction)cancelPressed:(id)sender
 {
 	[NSApp abortModal];
+}
+
+- (IBAction)durationCheckBoxClicked:(id)sender
+{
+    NSControlStateValue state;
+    state = [(NSButton *)sender state];
+    MyAppCallback_setObjectGlobalSettings(QuantizeDurationKey, [NSNumber numberWithInt:state]);
+    [self updateDisplay];
 }
 
 @end
