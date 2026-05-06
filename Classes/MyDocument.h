@@ -3,7 +3,7 @@
 //
 //  Created by Toshi Nagata.
 /*
-    Copyright (c) 2000-2025 Toshi Nagata. All rights reserved.
+    Copyright (c) 2000-2026 Toshi Nagata. All rights reserved.
 
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -205,6 +205,7 @@ typedef enum MyDocumentModifyMode {
 - (IBAction)performPausePlay: (id)sender;
 - (IBAction)performStartMIDIRecording: (id)sender;
 - (IBAction)performStartAudioRecording: (id)sender;
+- (IBAction)allSoundOff:(id)sender;
 
 //  General editing
 - (IBAction)insertBlankTime:(id)sender;

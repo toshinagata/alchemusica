@@ -324,6 +324,13 @@ DQ
                             <menuItem isSeparatorItem="YES" id="283">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
+                            <menuItem title="Panic (All Sounds Off)" id="DMg-CE-GMi">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="allSoundOff:" target="-1" id="bLD-1o-HRR"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem isSeparatorItem="YES" id="yyM-L2-Amq"/>
                             <menuItem title="Audio Device Settings..." id="310">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>

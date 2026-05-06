@@ -79,6 +79,7 @@ MDStatus	MDPlayerSuspend(MDPlayer *inPlayer);
 MDStatus	MDPlayerStartRecording(MDPlayer *inPlayer);
 MDStatus    MDPlayerSetRecordingStopTick(MDPlayer *inPlayer, MDTickType inTick);
 MDStatus    MDPlayerStopRecording(MDPlayer *inPlayer);
+MDStatus    MDPlayerAllSoundOff(MDPlayer *inPlayer);
 
 MDPlayerStatus	MDPlayerGetStatus(MDPlayer *inPlayer);
 int			MDPlayerIsRecording(MDPlayer *inPlayer);

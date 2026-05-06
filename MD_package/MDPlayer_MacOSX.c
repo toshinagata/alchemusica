@@ -1471,59 +1471,18 @@ MyTimerCallback(TMTaskPtr tmTaskPtr)
 }
 #endif
 
-static void
-StopSoundInAllTracks(MDPlayer *inPlayer)
+/*  Send all-notes-off and all-sounds-off to all device/channels in use  */
+MDStatus
+MDPlayerAllSoundOff(MDPlayer *inPlayer)
 {
-	int n, num;
-	MDDestinationInfo *info;
-    MDDeviceIDRecord *rec;
-    MDAudioIOStreamInfo *ip;
-	unsigned char buf[6];
-
-	if (inPlayer == NULL)
-		return;
-
-	/*  Dispose the already scheduled MIDI events  */
-	for (n = inPlayer->destNum - 1; n >= 0; n--) {
-        if (inPlayer->destInfo[n] != NULL) {
-            rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
-            if (rec->midiRec != NULL) {
-                MIDIFlushOutput(rec->midiRec->eref);
-            } else if (rec->streamIndex >= 0) {
-                ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
-                ip->requestFlush = 1;
-            }
-        }
-    }
-	
-    /*  Wait until all requestFlush are processed  */
-    while (1) {
-        for (n = inPlayer->destNum - 1; n >= 0; n--) {
-            if (inPlayer->destInfo[n] != NULL) {
-                rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
-                if (rec->midiRec == NULL && rec->streamIndex >= 0) {
-                    ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
-                    if (ip->requestFlush)
-                        break;
-                }
-            }
-        }
-        if (n < 0)
-            break;
-        my_usleep(10000);
-    }
-    
-	/*  Dispose the pending note-offs  */
+    int n, num;
+    MDDestinationInfo *info;
+    unsigned char buf[6];
     for (n = inPlayer->destNum - 1; n >= 0; n--) {
         MDTrack *track;
         info = inPlayer->destInfo[n];
         if (info == NULL)
             continue;
-        if (info->noteOff != NULL) {
-            MDTrackClear(info->noteOff);
-            info->noteOffTick = kMDMaxTick;
-        }
-        
         /*  Send AllNoteOff (Bn 7B 00), AllSoundOff (Bn 78 00), ResetAllControllers
             (Bn 79 00) to all tracks  */
         for (num = 0; (track = MDTrackMergerGetTrack(info->merger, num)) != NULL; num++) {
@@ -1542,6 +1501,80 @@ StopSoundInAllTracks(MDPlayer *inPlayer)
             ScheduleMIDIEventToDevice(info->dev, 0, 3, buf);
         }
     }
+
+    if (sMIDIThruDevice >= 0) {
+        if (sMIDIThruChannel >= 0 && sMIDIThruChannel < 16) {
+            buf[0] = 0xB0 + sMIDIThruChannel;
+            buf[1] = 0x7B;
+            buf[2] = 0;
+            ScheduleMIDIEventToDevice(sMIDIThruDevice, 0, 3, buf);
+            buf[0] = 0xB0 + sMIDIThruChannel;
+            buf[1] = 0x78;
+            buf[2] = 0;
+            ScheduleMIDIEventToDevice(sMIDIThruDevice, 0, 3, buf);
+            buf[0] = 0xB0 + sMIDIThruChannel;
+            buf[1] = 0x79;
+            buf[2] = 0;
+            ScheduleMIDIEventToDevice(sMIDIThruDevice, 0, 3, buf);
+        }
+    }
+
+    return kMDNoError;
+}
+
+static void
+StopSoundInAllTracks(MDPlayer *inPlayer)
+{
+    int n;
+    MDDestinationInfo *info;
+    MDDeviceIDRecord *rec;
+    MDAudioIOStreamInfo *ip;
+    
+    if (inPlayer == NULL)
+        return;
+    
+    /*  Dispose the already scheduled MIDI events  */
+    for (n = inPlayer->destNum - 1; n >= 0; n--) {
+        if (inPlayer->destInfo[n] != NULL) {
+            rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
+            if (rec->midiRec != NULL) {
+                MIDIFlushOutput(rec->midiRec->eref);
+            } else if (rec->streamIndex >= 0) {
+                ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
+                ip->requestFlush = 1;
+            }
+        }
+    }
+    
+    /*  Wait until all requestFlush are processed  */
+    while (1) {
+        for (n = inPlayer->destNum - 1; n >= 0; n--) {
+            if (inPlayer->destInfo[n] != NULL) {
+                rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
+                if (rec->midiRec == NULL && rec->streamIndex >= 0) {
+                    ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
+                    if (ip->requestFlush)
+                        break;
+                }
+            }
+        }
+        if (n < 0)
+            break;
+        my_usleep(10000);
+    }
+    
+    /*  Dispose the pending note-offs  */
+    for (n = inPlayer->destNum - 1; n >= 0; n--) {
+        info = inPlayer->destInfo[n];
+        if (info == NULL)
+            continue;
+        if (info->noteOff != NULL) {
+            MDTrackClear(info->noteOff);
+            info->noteOffTick = kMDMaxTick;
+        }
+    }
+    
+    MDPlayerAllSoundOff(inPlayer);
 }
 
 int

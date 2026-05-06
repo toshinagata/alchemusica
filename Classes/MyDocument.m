@@ -2797,6 +2797,14 @@ sInternalComparatorByPosition(void *t, const void *a, const void *b)
 	[[(GraphicWindowController *)mainWindowController playingViewController] recordButtonPressed: sender audioFlag: YES];
 }
 
+- (IBAction)allSoundOff:(id)sender
+{
+    MDPlayer *player = [[self myMIDISequence] myPlayer];
+    if (player == NULL)
+        return;
+    MDPlayerAllSoundOff(player);
+}
+
 - (IBAction)insertBlankTime:(id)sender
 {
 	int32_t trackNo;
