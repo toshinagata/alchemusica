@@ -138,6 +138,7 @@ struct MDPlayer {
     MDSequence *    sequence;
 	MDCalibrator *	calib;		/*  for tick <-> time conversion  */
 	MDTimeType		time;		/*  the last time when interrupt fired  */
+    MDTimeType      prefetchTime;  /*  the events before this time are scheduled  */
 	MDTimeType		startTime;	/*  In microseconds  */
 	MDTickType		lastTick;	/*  tick of the last event already sent  */
 	MDPlayerStatus	status;
@@ -1420,8 +1421,9 @@ MyTimerFunc(MDPlayer *player)
     
     if (MDPlayerTryLock(player) == 0) {
         player->time = now_time;
+        player->prefetchTime = now_time + kMDPlayerPrefetchInterval;
         now_tick = MDCalibratorTimeToTick(player->calib, now_time);
-        prefetch_tick = MDCalibratorTimeToTick(player->calib, now_time + kMDPlayerPrefetchInterval);
+        prefetch_tick = MDCalibratorTimeToTick(player->calib, player->prefetchTime);
         SendMIDIEventsBeforeTick(player, now_tick, prefetch_tick, &tick);
         if (tick >= kMDMaxTick) {
             player->status = kMDPlayer_exhausted;
@@ -1526,66 +1528,39 @@ static void
 StopSoundInAllTracks(MDPlayer *inPlayer)
 {
     int n;
-    MDDestinationInfo *info;
-    MDDeviceIDRecord *rec;
-    MDAudioIOStreamInfo *ip;
     
     if (inPlayer == NULL)
         return;
-    
-    /*  Dispose the already scheduled MIDI events  */
+
+    /*  Send the pending note-offs after inPlayer->prefetchTime  */
     for (n = inPlayer->destNum - 1; n >= 0; n--) {
-        if (inPlayer->destInfo[n] != NULL) {
-            rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
-            if (rec->midiRec != NULL) {
-                MIDIFlushOutput(rec->midiRec->eref);
-            } else if (rec->streamIndex >= 0) {
-                ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
-                ip->requestFlush = 1;
-            }
-        }
-    }
-    
-    /*  Wait until all requestFlush are processed  */
-    while (1) {
-        for (n = inPlayer->destNum - 1; n >= 0; n--) {
-            if (inPlayer->destInfo[n] != NULL) {
-                rec = &sDeviceInfo.dest[inPlayer->destInfo[n]->dev];
-                if (rec->midiRec == NULL && rec->streamIndex >= 0) {
-                    ip = MDAudioGetIOStreamInfoAtIndex(rec->streamIndex);
-                    if (ip->requestFlush)
-                        break;
-                }
-            }
-        }
-        if (n < 0)
-            break;
-        my_usleep(10000);
-    }
-    
-    /*  Dispose the pending note-offs  */
-    for (n = inPlayer->destNum - 1; n >= 0; n--) {
-        info = inPlayer->destInfo[n];
+        MDDestinationInfo *info = inPlayer->destInfo[n];
         if (info == NULL)
             continue;
-        if (info->noteOff != NULL) {
+        if (info->noteOff != NULL && info->noteOffPtr != NULL) {
+            MDEvent *ep = MDPointerCurrent(info->noteOffPtr);
+            while (ep != NULL) {
+                int channel = MDGetChannel(ep);
+                UInt64 timeStamp = ConvertMDTimeTypeToHostTime(inPlayer->prefetchTime + inPlayer->startTime);
+                ScheduleMDEventToDevice(info->dev, timeStamp, ep, channel); /* The return value will be ignored  */
+                ep = MDPointerForward(info->noteOffPtr);
+            }
             MDTrackClear(info->noteOff);
+            MDPointerSetPosition(info->noteOffPtr, -1);
             info->noteOffTick = kMDMaxTick;
         }
     }
-    
+
     MDPlayerAllSoundOff(inPlayer);
 }
 
 int
 MDPlayerSendRawMIDI(MDPlayer *inPlayer, const unsigned char *p, int size, int destDevice, MDTimeType scheduledTime)
 {
-/*    MDDeviceIDRecord *rp; */
     UInt64 timeStamp;
     
     if (destDevice < 0 || destDevice >= sDeviceInfo.destNum)
 		return -1;
-/*    rp = &(sDeviceInfo.dest[destDevice]); */
     if (inPlayer != NULL && scheduledTime + inPlayer->startTime >= 0)
         timeStamp = ConvertMDTimeTypeToHostTime(scheduledTime + inPlayer->startTime);
     else if (scheduledTime >= 0)
@@ -1637,9 +1612,6 @@ MDPlayerNew(MDSequence *inSequence)
 
 		player->destInfo = NULL;
 		player->destNum = 0;
-	/*	player->destIndex = NULL;
-        player->destChannel = NULL;
-        player->trackAttr = NULL; */
 
         if (MDPlayerAllocateRecordingBuffer(player) == NULL)
             goto error;
@@ -1692,12 +1664,6 @@ MDPlayerRelease(MDPlayer *inPlayer)
 			}
             if (inPlayer->tempStorage != NULL)
                 free(inPlayer->tempStorage);
-       /*     if (inPlayer->trackAttr != NULL)
-                free(inPlayer->trackAttr);
-            if (inPlayer->destChannel != NULL)
-                free(inPlayer->destChannel);
-			if (inPlayer->destIndex != NULL)
-				free(inPlayer->destIndex); */
 			if (inPlayer->calib != NULL)
 				MDCalibratorRelease(inPlayer->calib);
             if (inPlayer->sequence != NULL)
@@ -2030,13 +1996,6 @@ MDPlayerStop(MDPlayer *inPlayer)
     /*  Stop MIDI recording  */
     MDPlayerStopRecording(inPlayer);
     
-    /*  Stop Audio Processing  */
-    /*	MDAudioStop(inPlayer->audio); */
-    
-    /*    for (i = MIDIGetNumberOfSources() - 1; i >= 0; i--) {
-     MIDIPortDisconnectSource(sMIDIInputPortRef, MIDIGetSource(i));
-     } */
-    
 #if !USE_TIME_MANAGER
     inPlayer->shouldTerminate = 1;
     pthread_join(inPlayer->playThread, NULL);  /*  Wait for the playing thread to terminate  */
@@ -2050,12 +2009,6 @@ MDPlayerStop(MDPlayer *inPlayer)
     
     MDSequenceDisposeMutex(inPlayer->sequence);
     
-    /*  Send AllNoteOff (Bn 7B 00) and AllSoundOff (Bn 78 00)  */
-    /*	{
-     static unsigned char sAllNoteAndSoundOff[] = {0xB0, 0x7B, 0x00, 0xB0, 0x78, 0x00};
-     MDTimeType lastTime = MDCalibratorTickToTime(inPlayer->calib, inPlayer->lastTick);
-     SendMIDIEventsToAllTracks(inPlayer, lastTime, 6, sAllNoteAndSoundOff);
-     } */
     StopSoundInAllTracks(inPlayer);
     
     inPlayer->status = kMDPlayer_ready;
