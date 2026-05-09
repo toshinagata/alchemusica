@@ -1474,8 +1474,9 @@ MyTimerCallback(TMTaskPtr tmTaskPtr)
 #endif
 
 /*  Send all-notes-off and all-sounds-off to all device/channels in use  */
+/*  If timeStamp is given, then the events will be scheduled at this timeStamp. If it is zero, then the events will be sent immediately.  */
 MDStatus
-MDPlayerAllSoundOff(MDPlayer *inPlayer)
+MDPlayerAllSoundOff(MDPlayer *inPlayer, UInt64 timeStamp)
 {
     int n, num;
     MDDestinationInfo *info;
@@ -1492,15 +1493,15 @@ MDPlayerAllSoundOff(MDPlayer *inPlayer)
             buf[0] = 0xB0 + channel;
             buf[1] = 0x7B;
             buf[2] = 0;
-            ScheduleMIDIEventToDevice(info->dev, 0, 3, buf);
+            ScheduleMIDIEventToDevice(info->dev, timeStamp, 3, buf);
             buf[0] = 0xB0 + channel;
             buf[1] = 0x78;
             buf[2] = 0;
-            ScheduleMIDIEventToDevice(info->dev, 0, 3, buf);
+            ScheduleMIDIEventToDevice(info->dev, timeStamp, 3, buf);
             buf[0] = 0xB0 + channel;
             buf[1] = 0x79;
             buf[2] = 0;
-            ScheduleMIDIEventToDevice(info->dev, 0, 3, buf);
+            ScheduleMIDIEventToDevice(info->dev, timeStamp, 3, buf);
         }
     }
 
@@ -1528,9 +1529,12 @@ static void
 StopSoundInAllTracks(MDPlayer *inPlayer)
 {
     int n;
+    UInt64 timeStamp;
     
     if (inPlayer == NULL)
         return;
+
+    timeStamp = ConvertMDTimeTypeToHostTime(inPlayer->prefetchTime + inPlayer->startTime);
 
     /*  Send the pending note-offs after inPlayer->prefetchTime  */
     for (n = inPlayer->destNum - 1; n >= 0; n--) {
@@ -1541,7 +1545,6 @@ StopSoundInAllTracks(MDPlayer *inPlayer)
             MDEvent *ep = MDPointerCurrent(info->noteOffPtr);
             while (ep != NULL) {
                 int channel = MDGetChannel(ep);
-                UInt64 timeStamp = ConvertMDTimeTypeToHostTime(inPlayer->prefetchTime + inPlayer->startTime);
                 ScheduleMDEventToDevice(info->dev, timeStamp, ep, channel); /* The return value will be ignored  */
                 ep = MDPointerForward(info->noteOffPtr);
             }
@@ -1551,7 +1554,7 @@ StopSoundInAllTracks(MDPlayer *inPlayer)
         }
     }
 
-    MDPlayerAllSoundOff(inPlayer);
+    MDPlayerAllSoundOff(inPlayer, timeStamp);
 }
 
 int
