@@ -3,7 +3,7 @@
  *  Alchemusica
  *
  *  Created by Toshi Nagata on 08/03/19.
- *  Copyright 2008-2024 Toshi Nagata. All rights reserved.
+ *  Copyright 2008-2026 Toshi Nagata. All rights reserved.
  *
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -28,13 +28,13 @@
 
 #include <pthread.h>  /*  for pthread implementation of interval timer  */
 
-#if __x86_64__
-//  Ugly hack, to avoid link error on __syscall()
+//  This was originally an ugly hack, to avoid link error on __syscall() on x86_64.
+//  Now I include this hack for any platform because we do not need __syscall in our
+//  embedded Ruby anyway.
 off_t __syscall(quad_t number, ...)
 {
     return (off_t)(-1);  //  We don't need it anyway
 }
-#endif
 
 //  Global variables
 int gRubyRunLevel = 0;
@@ -205,7 +205,7 @@ static VALUE s_interrupt_flag = Qfalse;
 static VALUE
 s_ShowProgressPanel(int argc, VALUE *argv, VALUE self)
 {
-	volatile VALUE message;
+	VALUE message;
 	const char *p;
 	if (Ruby_GetInterruptFlag() == Qtrue) {
 		rb_scan_args(argc, argv, "01", &message);

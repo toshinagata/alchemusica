@@ -149,7 +149,7 @@ NSString
 {
     NSCellStateValue state;
     state = [(NSButton *)sender state];
-    MyAppCallback_setObjectGlobalSettings(QuantizeDurationKey, [NSNumber numberWithInt:state]);
+    MyAppCallback_setObjectGlobalSettings(QuantizeDurationKey, [NSNumber numberWithInt:(int)state]);
     [self updateDisplay];
 }
 

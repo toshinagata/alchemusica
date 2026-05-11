@@ -550,7 +550,7 @@ s_MRTrack_EachSelected(VALUE self)
 }
 
 static VALUE
-s_call_block_with_MRPointer(VALUE yarg, VALUE oarg, int argc, VALUE *argv)
+s_call_block_with_MRPointer(RB_BLOCK_CALL_FUNC_ARGLIST(yarg, oarg))
 {
 	int pos = NUM2INT(rb_Integer(yarg));
 	MDPointer *pt = MDPointerFromMRPointerValue(oarg);

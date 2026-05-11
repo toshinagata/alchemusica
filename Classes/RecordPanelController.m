@@ -321,7 +321,7 @@ sAllowedExtensionsForTag(int tag)
     } else {
         NSArray *ary = [info objectForKey:MyRecordingInfoAudioSourcesKey];
         if (ary != nil) {
-            int i, j, k, m;
+            int i, j, k;
             for (i = 0; i < [ary count]; i++) {
                 obj = [ary objectAtIndex:i];
                 k = [[obj objectForKey:AudioRecordingSourceBusKey] intValue];

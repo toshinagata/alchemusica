@@ -341,6 +341,7 @@
 		E4F81DC214C1CBE000F63BA6 /* QuantizePanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = E4F81DC014C1CBE000F63BA6 /* QuantizePanel.xib */; };
 		E4F81DC714C1CC3100F63BA6 /* QuantizePanelController.m in Sources */ = {isa = PBXBuildFile; fileRef = E4F81DC614C1CC3100F63BA6 /* QuantizePanelController.m */; };
 		E4FB54C313FA851A001C1290 /* horizontal_move_zoom.png in Resources */ = {isa = PBXBuildFile; fileRef = E4FB54C213FA851A001C1290 /* horizontal_move_zoom.png */; };
+		E4FFA6872FAF7E30009AC069 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4FFA6862FAF7E2F009AC069 /* Security.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -548,6 +549,7 @@
 		E4F81DC614C1CC3100F63BA6 /* QuantizePanelController.m */ = {isa = PBXFileReference; fileEncoding = 4; indentWidth = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = QuantizePanelController.m; path = Classes/QuantizePanelController.m; sourceTree = "<group>"; tabWidth = 4; usesTabs = 0; };
 		E4F95D80073D909700F1D121 /* document_icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; name = document_icon.icns; path = icons/document_icon.icns; sourceTree = "<group>"; };
 		E4FB54C213FA851A001C1290 /* horizontal_move_zoom.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = horizontal_move_zoom.png; path = icons/horizontal_move_zoom.png; sourceTree = "<group>"; };
+		E4FFA6862FAF7E2F009AC069 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
 		F50273C303F6969A01A80002 /* GraphicSplitterView.h */ = {isa = PBXFileReference; fileEncoding = 4; indentWidth = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; name = GraphicSplitterView.h; path = Classes/GraphicSplitterView.h; sourceTree = "<group>"; tabWidth = 4; usesTabs = 0; };
 		F50273C403F6969A01A80002 /* GraphicSplitterView.m */ = {isa = PBXFileReference; fileEncoding = 4; indentWidth = 4; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; name = GraphicSplitterView.m; path = Classes/GraphicSplitterView.m; sourceTree = "<group>"; tabWidth = 4; usesTabs = 0; };
 		F5048CB103D5C06101A80002 /* GraphicWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; indentWidth = 4; lastKnownFileType = sourcecode.c.h; lineEnding = 0; name = GraphicWindowController.h; path = Classes/GraphicWindowController.h; sourceTree = "<group>"; tabWidth = 4; usesTabs = 0; wrapsLines = 1; };
@@ -602,6 +604,7 @@
 				E400BE1B11D627870032B969 /* CoreAudio.framework in Frameworks */,
 				E400BE1C11D627870032B969 /* CoreServices.framework in Frameworks */,
 				E400BE1D11D627870032B969 /* CoreMIDI.framework in Frameworks */,
+				E4FFA6872FAF7E30009AC069 /* Security.framework in Frameworks */,
 				E400BE1E11D627870032B969 /* AudioUnit.framework in Frameworks */,
 				E400BE1F11D627870032B969 /* CoreFoundation.framework in Frameworks */,
 				E400BE2011D627870032B969 /* CoreAudioKit.framework in Frameworks */,
@@ -860,6 +863,7 @@
 		2A37F4C3FDCFA73011CA2CEA /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				E4FFA6862FAF7E2F009AC069 /* Security.framework */,
 				1058C7A6FEA54F5311CA2CBB /* Linked Frameworks */,
 				1058C7A8FEA54F5311CA2CBB /* Other Frameworks */,
 			);
@@ -1012,10 +1016,10 @@
 			hasScannedForEncodings = 1;
 			knownRegions = (
 				Japanese,
-				French,
 				German,
 				en,
 				Base,
+				fr,
 			);
 			mainGroup = 2A37F4AAFDCFA73011CA2CEA /* MIDI-cocoa-2 */;
 			projectDirPath = "";
@@ -1634,7 +1638,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = (
+					x86_64,
+					arm64,
+				);
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				COPY_PHASE_STRIP = NO;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -1647,16 +1654,18 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = NO;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8/universal-darwin21",
 				);
+				IBC_WARNINGS = NO;
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = Alchemusica;
@@ -1676,7 +1685,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = (
+					x86_64,
+					arm64,
+				);
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				GCC_ENABLE_FIX_AND_CONTINUE = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1686,16 +1698,18 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8/universal-darwin21",
 				);
+				IBC_WARNINGS = NO;
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = Alchemusica;
@@ -1715,7 +1729,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = (
+					x86_64,
+					arm64,
+				);
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				GCC_ENABLE_FIX_AND_CONTINUE = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1724,16 +1741,17 @@
 				GCC_VERSION = "";
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/include/ruby-2.7.8/universal-darwin21",
 				);
+				IBC_WARNINGS = NO;
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = Alchemusica;
@@ -1772,6 +1790,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IBC_WARNINGS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
@@ -1800,6 +1819,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IBC_WARNINGS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
@@ -1828,6 +1848,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IBC_WARNINGS = NO;
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				SDKROOT = macosx;
 				WARNING_CFLAGS = "";

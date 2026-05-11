@@ -15,9 +15,7 @@
  GNU General Public License for more details.
  */
 
-#include "MDRubyEventSet.h"
-#include "MDRubyTrack.h"
-#include "MDRubyPointer.h"
+#include "MDRuby.h"
 #import "MyDocument.h"
 #import "MDObjects.h"
 
@@ -70,7 +68,7 @@ MRPointSet_Alloc(VALUE klass)
 
 /*  Iterator block for initializer  */
 static VALUE
-s_MRPointSet_Initialize_i(VALUE val, VALUE pset1)
+s_MRPointSet_Initialize_i(RB_BLOCK_CALL_FUNC_ARGLIST(val, pset1))
 {
 	MRPointSet_RaiseIfError(IntGroupAdd((IntGroup *)pset1, NUM2INT(val), 1));
 	return Qnil;
