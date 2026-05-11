@@ -1654,7 +1654,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
-				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
 				PREBINDING = NO;
@@ -1693,7 +1693,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
-				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
 				PREBINDING = NO;
@@ -1731,7 +1731,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
-				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				MACOSX_DEPLOYMENT_TARGET = 11.0;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
 				PREBINDING = NO;
