@@ -1872,16 +1872,16 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = NO;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0/x86_64-darwin18.7.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8/x86_64-darwin18",
 				);
 				INFOPLIST_FILE = "Alchemusica-Legacy-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1910,16 +1910,16 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0/x86_64-darwin18.7.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8/x86_64-darwin18",
 				);
 				INFOPLIST_FILE = "Alchemusica-Legacy-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1947,16 +1947,16 @@
 				GCC_VERSION = "";
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/include/ruby-2.0.0/x86_64-darwin18.7.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/include/ruby-2.7.8/x86_64-darwin18",
 				);
 				INFOPLIST_FILE = "Alchemusica-Legacy-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx106/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.7.8/build-osx106/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.6;
 				OTHER_CFLAGS = "";
-				OTHER_LDFLAGS = "-lruby-static";
+				OTHER_LDFLAGS = "-lruby.2.7-static";
 				PREBINDING = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.sourceforge.${PRODUCT_NAME:identifier}";
 				PRODUCT_NAME = "$(TARGET_NAME)";
