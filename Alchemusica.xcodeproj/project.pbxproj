@@ -1634,7 +1634,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = "$(ARCHS_STANDARD)";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				COPY_PHASE_STRIP = NO;
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -1647,14 +1647,15 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = NO;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/ruby-2.0.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/universal-darwin21.6.0/ruby-2.0.0",
 				);
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
 				PREBINDING = NO;
@@ -1676,7 +1677,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = "$(ARCHS_STANDARD)";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				GCC_ENABLE_FIX_AND_CONTINUE = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1686,14 +1687,15 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/ruby-2.0.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/universal-darwin21.6.0/ruby-2.0.0",
 				);
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
+				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
 				PREBINDING = NO;
@@ -1715,7 +1717,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ARCHS = "$(ARCHS_STANDARD_64_BIT)";
+				ARCHS = "$(ARCHS_STANDARD)";
 				CLANG_LINK_OBJC_RUNTIME = NO;
 				GCC_ENABLE_FIX_AND_CONTINUE = YES;
 				GCC_MODEL_TUNING = G5;
@@ -1724,13 +1726,13 @@
 				GCC_VERSION = "";
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				HEADER_SEARCH_PATHS = (
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0",
-					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/include/ruby-2.0.0/x86_64-darwin21.6.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/ruby-2.0.0",
+					"$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/include/universal-darwin21.6.0/ruby-2.0.0",
 				);
 				INFOPLIST_FILE = "Alchemusica-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INSTALL_PATH = "";
-				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx/lib";
+				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/../wxMyProjects/ruby-2.0.0-p353/build-osx-ub/lib";
 				MACOSX_DEPLOYMENT_TARGET = 10.9;
 				OTHER_CFLAGS = "";
 				OTHER_LDFLAGS = "-lruby-static";
