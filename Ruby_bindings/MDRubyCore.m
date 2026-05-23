@@ -3,7 +3,7 @@
  *  Alchemusica
  *
  *  Created by Toshi Nagata on 08/03/19.
- *  Copyright 2008-2024 Toshi Nagata. All rights reserved.
+ *  Copyright 2008-2026 Toshi Nagata. All rights reserved.
  *
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
@@ -126,9 +126,11 @@ void
 Ruby_getVersionStrings(const char **version, const char **copyright)
 {
 	static char *s_ruby_copyright;
+    char rubyReleaseYear[5] = {0, 0, 0, 0, 0};
+    strncpy(rubyReleaseYear, ruby_release_date, 4);
 	*version = ruby_version;
 	if (s_ruby_copyright == NULL)
-		asprintf(&s_ruby_copyright, "Copyright (C) %d-%d %s", RUBY_BIRTH_YEAR, 2013, RUBY_AUTHOR);
+		asprintf(&s_ruby_copyright, "Copyright (C) %d-%s %s", RUBY_BIRTH_YEAR, rubyReleaseYear, RUBY_AUTHOR);
 	*copyright = s_ruby_copyright;
 }
 
