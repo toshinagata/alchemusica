@@ -2802,7 +2802,7 @@ sInternalComparatorByPosition(void *t, const void *a, const void *b)
     MDPlayer *player = [[self myMIDISequence] myPlayer];
     if (player == NULL)
         return;
-    MDPlayerAllSoundOff(player);
+    MDPlayerAllSoundOff(player, 0);
 }
 
 - (IBAction)insertBlankTime:(id)sender
